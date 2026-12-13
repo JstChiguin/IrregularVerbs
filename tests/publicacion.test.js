@@ -47,3 +47,15 @@ test("las fuentes coinciden con las huellas registradas", () => {
     assert.ok(registro.includes(crypto.createHash("sha256").update(datos).digest("hex")), nombre);
   }
 });
+
+test("los APK no se distribuyen desde GitHub y el enlace oficial es el dominio", () => {
+  const flujo = fs.readFileSync(path.join(raiz, ".github/workflows/compilar-apk.yml"), "utf8");
+  assert.match(flujo, /npm test/);
+  assert.match(flujo, /gradle assembleDebug assembleRelease/);
+  assert.doesNotMatch(flujo, /upload-artifact|upload-release|gh release/);
+  for (const nombre of ["README.md", "docs/notas-v1.2.0.md"]) {
+    const texto = fs.readFileSync(path.join(raiz, nombre), "utf8");
+    assert.ok(texto.includes("https://irregularverbs.chiguin.com"), nombre);
+    assert.doesNotMatch(texto, /releases\/(latest|download)|Descargar APK|jstchiguin\.github\.io/i, nombre);
+  }
+});
