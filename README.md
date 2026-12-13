@@ -2,7 +2,13 @@
 
 App para practicar los verbos irregulares del inglés **escuchándolos**: lee en voz alta la forma base, el pasado y el participio de cada verbo, con una pausa configurable para repetir en voz alta.
 
-**Demostración:** https://irregularverbs.chiguin.com
+**[Demostración](https://jstchiguin.github.io/IrregularVerbs/)** · **[Descargar APK](https://github.com/JstChiguin/IrregularVerbs/releases/latest)** · **[Portafolio](https://chiguin.com)**
+
+| Escritorio | Móvil | Android |
+|---|---|---|
+| ![Vista de escritorio](docs/capturas/escritorio.png) | ![Vista móvil](docs/capturas/movil.png) | ![App en Android](docs/capturas/android.png) |
+
+![Pie de página y firma](docs/capturas/pie.png)
 
 Funciona en el navegador y como **APK para Android** (pensado también para radios de auto Android).
 
@@ -62,6 +68,16 @@ cd android && gradle assembleDebug   # compila el APK (requiere Android SDK)
 
 Para usar la app sin servidor, abre `web/index.html`.
 
+## Pruebas
+
+| Archivo | Qué comprueba |
+|---|---|
+| `tests/seleccion.test.js`, `tests/voz.test.js` | Selección de grupos y verbos, datos y texto para la voz |
+| `tests/pie.test.js` | Año, enlaces y copia del correo, con sus casos de fallo |
+| `tests/app-navegador.test.js` | Reproducción, bucle, silenciado, puente de voz de Android, diseño adaptable, privacidad y política de contenido |
+| `tests/firma.test.js`, `tests/firma-navegador.test.js` | Integridad de la firma, incluidos sabotajes que deben detectarse |
+| `tests/publicacion.test.js` | Cabeceras, contenido de `dist/` y huellas de las fuentes |
+
 ## Metodología de trabajo
 
 - Ramas `feature/*` → `develop` → `main`, integradas mediante pull request.
@@ -86,15 +102,18 @@ Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores ext
 
 La voz la genera el navegador o el sistema Android. Según la voz elegida por el navegador, el texto de los verbos puede procesarse en un servicio de su proveedor.
 
-## Obtener el APK
+## Instalar en Android
 
-1. Entra en [Actions → Compilar APK](https://github.com/JstChiguin/IrregularVerbs/actions/workflows/compilar-apk.yml) con una cuenta de GitHub.
-2. Abre la ejecución más reciente de `main` y descarga el artefacto **verbos-irregulares-apk** (un `.zip` con `app-debug.apk`). GitHub los conserva por tiempo limitado.
-3. Copia el APK a la radio o al celular e instálalo permitiendo *orígenes desconocidos*.
+1. Descarga el APK desde la [última versión publicada](https://github.com/JstChiguin/IrregularVerbs/releases/latest). No requiere cuenta de GitHub.
+2. Cópialo a la radio o al celular (Android 8.0 o posterior) e instálalo permitiendo *orígenes desconocidos*.
 
-> El APK es de tipo *debug*. Cada compilación en GitHub usa una firma distinta, así que para actualizar hay que desinstalar la versión anterior.
+> Si tenías un APK anterior a la versión 1.2.0, desinstálalo primero: se firmaron con claves temporales y Android no permite actualizarlos.
 
 La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
+
+### Firma de las versiones publicadas
+
+GitHub Actions compila el APK de *release* sin firmar. Se firma fuera del repositorio con `herramientas/firmar-apk.ps1` y una clave permanente que no se versiona.
 
 ## Licencia y autoría
 
