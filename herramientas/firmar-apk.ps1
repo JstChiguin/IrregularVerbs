@@ -1,6 +1,3 @@
-# Firma el APK de release con tu clave permanente. apksigner pide la contrasena por teclado:
-# no se guarda ni se pasa como argumento.
-#   .\herramientas\firmar-apk.ps1 -Apk app-release-unsigned.apk -Clave C:\ruta\verbos.jks
 param(
     [Parameter(Mandatory)][string]$Apk,
     [Parameter(Mandatory)][string]$Clave

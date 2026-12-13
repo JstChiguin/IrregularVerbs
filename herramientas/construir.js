@@ -1,4 +1,3 @@
-/* Genera dist/ con solo los archivos públicos, para Cloudflare Pages. Sin dependencias. */
 const fs = require("node:fs");
 const path = require("node:path");
 

@@ -1,4 +1,3 @@
-/* Pie de identidad profesional. Es independiente de la firma flotante "by Chiguin". */
 const PieIdentidad = (() => {
   const NOMBRE_APP = "Verbos Irregulares";
   const CORREO = "contacto@chiguin.com";
@@ -17,7 +16,6 @@ const PieIdentidad = (() => {
     return `© ${fecha.getFullYear()} · ${NOMBRE_APP}`;
   }
 
-  /* El portapapeles moderno puede no existir o negarse (file://, WebView): hay respaldo. */
   async function copiarTexto(texto, documento, portapapeles) {
     try {
       await portapapeles.writeText(texto);

@@ -2,7 +2,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { PieIdentidad } = require("../web/js/interfaz/pie.js");
 
-/* DOM mínimo para probar el componente sin dependencias. */
 function crearDocumento({ copiaRespaldo = true } = {}) {
   function crear(etiqueta) {
     return {
