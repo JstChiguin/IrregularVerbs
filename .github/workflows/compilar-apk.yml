@@ -20,6 +20,9 @@ jobs:
       - name: Pruebas de la lógica web
         run: npm test
 
+      - name: Construir la distribución web
+        run: npm run construir
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
