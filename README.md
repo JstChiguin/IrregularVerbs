@@ -2,7 +2,7 @@
 
 App para practicar los verbos irregulares del inglés **escuchándolos**: lee en voz alta la forma base, el pasado y el participio de cada verbo, con una pausa configurable para repetir en voz alta.
 
-**[Demostración](https://jstchiguin.github.io/IrregularVerbs/)** · **[Descargar APK](https://github.com/JstChiguin/IrregularVerbs/releases/latest)** · **[Portafolio](https://chiguin.com)**
+**[Abrir la app](https://irregularverbs.chiguin.com)** · **[Portafolio](https://chiguin.com)**
 
 | Escritorio | Móvil | Android |
 |---|---|---|
@@ -10,7 +10,7 @@ App para practicar los verbos irregulares del inglés **escuchándolos**: lee en
 
 ![Pie de página y firma](docs/capturas/pie.png)
 
-Funciona en el navegador y como **APK para Android** (pensado también para radios de auto Android).
+Funciona en el navegador y también puede compilarse como **app para Android** (pensada para celulares y radios de auto).
 
 ## Funcionalidades
 
@@ -103,7 +103,9 @@ La versión web no funciona sin conexión para abrirse; para usarla sin Internet
 
 ## Publicación
 
-Cloudflare Pages, conectado a este repositorio:
+Sitio oficial: https://irregularverbs.chiguin.com
+
+Cloudflare Pages, conectado a este repositorio, publica cada cambio de `main`:
 
 | Ajuste | Valor |
 |---|---|
@@ -116,26 +118,27 @@ Cloudflare Pages, conectado a este repositorio:
 
 Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
 
+Cloudflare añade las cabeceras `NEL` y `Report-To`, con las que el navegador puede enviarle informes de errores de red.
+
 La voz la genera el navegador o el sistema Android; ver [Síntesis de voz](#síntesis-de-voz).
 
-## Instalar en Android
+## Android
 
-1. Descarga el APK desde la [última versión publicada](https://github.com/JstChiguin/IrregularVerbs/releases/latest). No requiere cuenta de GitHub.
-2. Cópialo a la radio o al celular (Android 8.0 o posterior) e instálalo permitiendo *orígenes desconocidos*.
+El APK firmado es de uso personal y no se distribuye. El proyecto Android está en `android/` y empaqueta el mismo contenido de `web/`; requiere Android 8.0 o posterior.
 
-> Si tenías un APK anterior a la versión 1.2.0, desinstálalo primero: se firmaron con claves temporales y Android no permite actualizarlos.
+```bash
+cd android && gradle assembleRelease   # APK de release sin firmar (Gradle 8.11.1, JDK 17 y Android SDK)
+```
 
-La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
-
-### Firma de las versiones publicadas
-
-GitHub Actions compila el APK de *release* sin firmar. Se firma fuera del repositorio con una clave permanente que no se versiona:
+El APK se firma fuera del repositorio con una clave permanente que no se versiona:
 
 ```powershell
 .\herramientas\firmar-apk.ps1 -Apk app-release-unsigned.apk -Clave C:\ruta\fuera\del\repositorio.jks
 ```
 
 La contraseña se escribe cuando `apksigner` la pide; no se guarda ni se pasa como argumento.
+
+La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
 
 ## Licencia y autoría
 
