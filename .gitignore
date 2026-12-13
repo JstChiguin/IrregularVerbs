@@ -1,7 +1,5 @@
-# Node
 node_modules/
 
-# Gradle / Android
 .gradle/
 build/
 dist/
@@ -14,12 +12,10 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Firmas y secretos
 *.jks
 *.keystore
 keystore.properties
 .env
 
-# Sistema
 .DS_Store
 Thumbs.db

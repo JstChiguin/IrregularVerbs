@@ -39,7 +39,7 @@ La app se separa en datos, estado, servicios e interfaz. El mismo contenido de `
 ```
 web/                    App completa
 ├── index.html
-├── css/                Estilos y fuentes locales
+├── css/                Estilos, hoja compartida de la firma y fuentes locales
 └── js/
     ├── configuracion.js          Versión de la app, única fuente para web y Android
     ├── datos/verbos.js           Lista de grupos y verbos
@@ -69,6 +69,20 @@ cd android && gradle assembleDebug   # compila el APK (requiere Android SDK)
 ```
 
 Para usar la app sin servidor, abre `web/index.html`.
+
+## Síntesis de voz
+
+La app no incluye un motor propio ni elige una voz concreta: pide inglés (`en-US`) y usa la que entregue el navegador o Android.
+
+| Dónde | Motor | ¿Necesita Internet? |
+|---|---|---|
+| APK | `TextToSpeech` de Android, con el motor predeterminado del equipo | No, si el motor tiene descargada la voz en inglés. Comprobado con *Speech Services by Google* en un emulador Android 13 en modo avión. Con otro motor o sin la voz descargada puede fallar o requerir conexión. |
+| Navegador, voz local (por ejemplo *Microsoft Zira* o *David* en Windows) | Voz instalada en el sistema | No |
+| Navegador, voz remota (por ejemplo *Google US English* en Chrome) | Servicio del proveedor | Sí, y el texto de cada verbo se envía a ese proveedor |
+
+Qué voz usa el navegador por defecto depende del navegador y del sistema, y la app no puede garantizar que sea local. En las herramientas de desarrollo, `speechSynthesis.getVoices()` muestra cada voz con `localService: true` cuando es local.
+
+La versión web no funciona sin conexión para abrirse; para usarla sin Internet están el APK o el archivo `web/index.html` descargado.
 
 ## Pruebas
 
@@ -102,7 +116,7 @@ Cloudflare Pages, conectado a este repositorio:
 
 Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
 
-La voz la genera el navegador o el sistema Android. Según la voz elegida por el navegador, el texto de los verbos puede procesarse en un servicio de su proveedor.
+La voz la genera el navegador o el sistema Android; ver [Síntesis de voz](#síntesis-de-voz).
 
 ## Instalar en Android
 

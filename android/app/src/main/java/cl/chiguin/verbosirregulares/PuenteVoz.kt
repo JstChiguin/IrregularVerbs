@@ -9,10 +9,6 @@ import android.webkit.WebView
 import org.json.JSONObject
 import java.util.Locale
 
-/**
- * La WebView de Android no implementa speechSynthesis, así que la web
- * delega la voz en el TextToSpeech nativo a través de este puente.
- */
 class PuenteVoz(contexto: Context, private val vistaWeb: WebView) : TextToSpeech.OnInitListener {
 
     private val motorVoz = TextToSpeech(contexto.applicationContext, this)

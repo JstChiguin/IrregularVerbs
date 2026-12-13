@@ -1,12 +1,9 @@
-// En navegadores usa Web Speech API. Dentro del APK la WebView de Android
-// no trae síntesis de voz, así que se usa el puente nativo "AndroidVoz".
 const ServicioVoz = (() => {
   const ESPERA_MAXIMA_MOTOR_MS = 3000;
   const locucionesPendientes = new Map();
   let contadorLocuciones = 0;
 
   function textoParaVoz(forma) {
-    // La barra no genera pausa en el motor de voz ("Was / Were" sonaría pegado).
     return forma.replace(/\s*\/\s*/g, ", ") + ".";
   }
 
