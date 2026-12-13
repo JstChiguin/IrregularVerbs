@@ -79,6 +79,5 @@ const ServicioVoz = (() => {
   return { hablar, detener, notificarFin, textoParaVoz };
 })();
 
-// El APK avisa el fin de cada locución a través de window; un `const` no queda ahí.
 if (typeof window !== "undefined") window.ServicioVoz = ServicioVoz;
 if (typeof module !== "undefined") module.exports = { ServicioVoz };

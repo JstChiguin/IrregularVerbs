@@ -1,4 +1,3 @@
-/* Fuentes locales: la app no pide nada a servidores externos. */
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fuentes/Inter-variable.woff2) format('woff2'); }
 @font-face { font-family: 'Syne'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fuentes/Syne-variable.woff2) format('woff2'); }
 
@@ -492,11 +491,9 @@ input[type=range]::-webkit-slider-thumb {
   .pause-row { margin-left: 0; width: 100%; }
 }
 
-/* ── Pie de identidad profesional ── */
 body { display: flex; flex-direction: column; }
 .container { flex: 1 0 auto; width: 100%; }
 
-/* El relleno inferior deja libre la esquina de la firma flotante. */
 .pie {
   border-top: 1px solid var(--border);
   padding: 1.1rem 1.5rem calc(5rem + env(safe-area-inset-bottom, 0px));
@@ -560,12 +557,11 @@ body { display: flex; flex-direction: column; }
   .pie-interior, .pie-contacto { flex-direction: column; text-align: center; }
   .pie-separador { width: 32px; height: 1px; }
 }
-/* En pantallas anchas la firma queda fuera de la columna del pie. */
 @media (min-width: 1180px) {
   .pie { padding-bottom: 1.1rem; }
 }
 
-.hero-brand { text-align: center; }
+.hero-brand { text-align: center; pointer-events: none; }
 .hero-brand small {
   display: block;
   font-size: 10px;

@@ -1,4 +1,3 @@
-/* Chrome sin interfaz controlado por su protocolo de depuración, sin dependencias. */
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -27,7 +26,6 @@ function leerCabeceras(carpeta) {
     .map(linea => linea.trim().match(/^([^:]+):\s*(.*)$/).slice(1)));
 }
 
-/* Sirve la distribución con las mismas cabeceras que aplicará Cloudflare Pages. */
 async function servir(carpeta) {
   const cabeceras = leerCabeceras(carpeta);
   const servidor = http.createServer((peticion, respuesta) => {
@@ -103,7 +101,6 @@ async function abrirNavegador() {
   }
 
   async function cerrar() {
-    // Chrome puede cerrar la conexión sin contestar: no se espera la respuesta.
     const terminado = proceso.exitCode === null ? new Promise(resolver => proceso.once("exit", resolver)) : null;
     enviar("Browser.close").catch(() => {});
     await Promise.race([terminado, esperar(3000)]);
@@ -115,7 +112,6 @@ async function abrirNavegador() {
   return { pagina, enviar, evaluar, esperarCondicion, ir, vista, cerrar, eventos };
 }
 
-/* Cada archivo de pruebas construye en su propia carpeta: se ejecutan en paralelo. */
 const carpetaTemporal = () => fs.mkdtempSync(path.join(os.tmpdir(), "verbos-dist-"));
 
 module.exports = { abrirNavegador, servir, leerCabeceras, carpetaTemporal };

@@ -41,6 +41,7 @@ web/                    App completa
 ├── index.html
 ├── css/                Estilos y fuentes locales
 └── js/
+    ├── configuracion.js          Versión de la app, única fuente para web y Android
     ├── datos/verbos.js           Lista de grupos y verbos
     ├── estado/seleccion.js       Qué grupos y verbos se ven y cuáles suenan
     ├── servicios/voz.js          Voz: Web Speech API o puente nativo de Android
@@ -48,6 +49,7 @@ web/                    App completa
     ├── servicios/registroErrores.js
     ├── interfaz/vista.js         Dibujo de la interfaz
     ├── interfaz/pie.js           Pie de identidad profesional
+    ├── interfaz/firma.js         Firma de autoría con la versión
     ├── reproductor.js            Recorrido y bucle de reproducción
     └── app.js                    Conecta todo y registra eventos
 android/                Proyecto Android que empaqueta /web como assets
@@ -113,7 +115,13 @@ La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idi
 
 ### Firma de las versiones publicadas
 
-GitHub Actions compila el APK de *release* sin firmar. Se firma fuera del repositorio con `herramientas/firmar-apk.ps1` y una clave permanente que no se versiona.
+GitHub Actions compila el APK de *release* sin firmar. Se firma fuera del repositorio con una clave permanente que no se versiona:
+
+```powershell
+.\herramientas\firmar-apk.ps1 -Apk app-release-unsigned.apk -Clave C:\ruta\fuera\del\repositorio.jks
+```
+
+La contraseña se escribe cuando `apksigner` la pide; no se guarda ni se pasa como argumento.
 
 ## Licencia y autoría
 

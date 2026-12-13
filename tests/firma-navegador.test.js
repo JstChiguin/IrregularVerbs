@@ -1,4 +1,3 @@
-/* La firma se comprueba tal como se ve, y se sabotea para demostrar que las pruebas lo detectan. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
@@ -16,12 +15,15 @@ const SABOTAJES = {
   "eliminada": conNodo("firma.remove()"),
   "duplicada": conNodo("document.body.append(firma.cloneNode(true))"),
   "texto cambiado": conNodo("firma.querySelector('span').textContent = 'Otro'"),
+  "en mayúsculas": conEstilo(".hero-brand { text-transform: uppercase }"),
+  "en minúsculas": conNodo("firma.querySelector('span').textContent = 'chiguin'"),
+  "con un espacio de más": conNodo("firma.firstChild.textContent = 'by  '"),
   "versión cambiada": conNodo("firma.querySelector('small').textContent = 'v0.0.1'"),
   "versión eliminada": conNodo("firma.querySelector('small').remove()"),
   "display none": conEstilo(".hero-brand { display: none }"),
   "visibility hidden": conEstilo(".hero-brand { visibility: hidden }"),
   "transparente": conEstilo(".hero-brand { opacity: 0 }"),
-  "contenedor oculto": conEstilo(".hero { opacity: 0 }"),
+  "contenedor oculto": conEstilo("body { opacity: 0 }"),
   "color transparente": conEstilo(".hero-brand, .hero-brand * { color: transparent }"),
   "letra diminuta": conEstilo(".hero-brand { font-size: 1px }"),
   "versión oculta": conEstilo(".hero-brand small { display: none }"),
