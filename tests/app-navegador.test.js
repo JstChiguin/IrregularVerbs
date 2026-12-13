@@ -105,14 +105,15 @@ test("el pie muestra año, mailto, portafolio y copia el correo sin solaparse co
 
   for (const [ancho, alto] of [[320, 640], [375, 700], [768, 1024], [1180, 800], [1440, 900]]) {
     await navegador.vista(ancho, alto);
-    await navegador.evaluar("scrollTo({ top: 1e6, behavior: 'instant' })");
+    await navegador.evaluar("document.querySelector('.pagina').scrollTo({ top: 1e6, behavior: 'instant' })");
     const medida = await navegador.evaluar(`(() => {
       const f = document.querySelector('.hero-brand').getBoundingClientRect();
       const choques = [...document.querySelectorAll('.pie-derechos, .pie-pregunta, .pie-enlace, .pie-copiar')].filter(e => {
         const r = e.getBoundingClientRect();
         return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom;
       }).length;
-      return { choques, sobra: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+      const pagina = document.querySelector('.pagina');
+      return { choques, sobra: pagina.scrollWidth > pagina.clientWidth || document.documentElement.scrollWidth > document.documentElement.clientWidth };
     })()`);
     assert.deepEqual(medida, { choques: 0, sobra: false }, `${ancho}x${alto}`);
   }
@@ -146,4 +147,12 @@ test("en el APK, el aviso de fin que envía Android hace avanzar la reproducció
   }
   await navegador.esperarCondicion(terminado, 5000);
   assert.equal(await navegador.evaluar("dicho.length"), esperadas);
+});
+
+test("la página se desplaza con el teclado desde que carga", async () => {
+  await pulsar(".group-btn.select-all");
+  for (const type of ["rawKeyDown", "keyUp"]) {
+    await navegador.pagina("Input.dispatchKeyEvent", { type, key: "PageDown", code: "PageDown", windowsVirtualKeyCode: 34 });
+  }
+  await navegador.esperarCondicion("document.querySelector('.pagina').scrollTop > 0", 3000);
 });

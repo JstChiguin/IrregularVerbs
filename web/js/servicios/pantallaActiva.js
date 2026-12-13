@@ -1,5 +1,3 @@
-// Evita que el celular apague la pantalla (y pause la voz) mientras se reproduce.
-// Solo funciona en https y navegadores compatibles; si no, la app sigue igual.
 const ServicioPantallaActiva = (() => {
   let bloqueoPantalla = null;
   let debeMantenerse = false;
@@ -29,7 +27,6 @@ const ServicioPantallaActiva = (() => {
     bloqueoPantalla = null;
   }
 
-  // El sistema suelta el bloqueo al ocultar la pestaña; se recupera al volver.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && debeMantenerse) solicitar();
   });

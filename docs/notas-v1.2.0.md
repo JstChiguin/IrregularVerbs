@@ -7,6 +7,7 @@
 - Icono de la web (favicon).
 
 ## Correcciones
+- La firma flotante ya no queda sobre los botones al desplazarse.
 - Android: la reproducción se detenía en la primera palabra. Ahora recorre todos los verbos.
 
 ## Instalación en Android (8.0 o posterior)

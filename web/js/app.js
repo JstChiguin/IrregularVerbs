@@ -42,7 +42,6 @@
   document.getElementById("botonComenzar").addEventListener("click", () => reproductor.comenzar());
   document.getElementById("botonDetener").addEventListener("click", () => reproductor.detener());
 
-  // Lo usa el APK para cortar la voz cuando la app pasa a segundo plano.
   window.detenerReproduccion = () => reproductor.detener();
 
   redibujar();

@@ -1,7 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
-const { inspeccionarFirma } = require("./ayudas/inspeccionar-firma.js");
+const path = require("node:path");
+const { inspeccionarFirma, controlesBajoLaFirma } = require("./ayudas/inspeccionar-firma.js");
 const { construir } = require("../herramientas/construir.js");
 const { version } = require("../package.json");
 
@@ -32,6 +33,14 @@ const SABOTAJES = {
   "arriba": conEstilo(".hero-brand { bottom: auto; top: 1rem }"),
   "desplazada": conEstilo(".hero-brand { transform: translateX(400px) }"),
   "no flotante": conEstilo(".hero-brand { position: static }"),
+  "con texto agregado por CSS": conEstilo(".hero-brand span::after { content: '!' }"),
+  "en versalitas": conEstilo(".hero-brand { font-variant-caps: all-small-caps }"),
+  "con relleno de texto invisible": conEstilo(".hero-brand, .hero-brand * { -webkit-text-fill-color: transparent }"),
+  "filtrada": conEstilo(".hero-brand { filter: opacity(0) }"),
+  "encogida": conEstilo(".hero-brand { transform: scale(0.2); transform-origin: bottom right }"),
+  "interceptando toques": conEstilo(".hero-brand { pointer-events: auto }"),
+  "con la versión descentrada": conEstilo(".hero-brand small { text-align: left; padding-right: 30px }"),
+  "con la versión más grande": conEstilo(".hero-brand small { font-size: 14px }"),
   "tapada": conEstilo("body::after { content: ''; position: fixed; inset: 0; z-index: 999 }"),
 };
 
@@ -50,7 +59,7 @@ test("la firma está intacta en todos los anchos, al inicio y al final de la pá
     await navegador.vista(ancho, alto);
     await navegador.ir(servidor.url);
     for (const destino of [0, 1e6]) {
-      await navegador.evaluar(`scrollTo({ top: ${destino}, behavior: "instant" })`);
+      await navegador.evaluar(`document.querySelector(".pagina").scrollTo({ top: ${destino}, behavior: "instant" })`);
       assert.deepEqual(await navegador.evaluar(inspeccion), [], `${ancho}x${alto} en ${destino}`);
     }
   }
@@ -64,3 +73,51 @@ for (const [nombre, sabotaje] of Object.entries(SABOTAJES)) {
     assert.notDeepEqual(await navegador.evaluar(inspeccion), []);
   });
 }
+
+const desplazar = fraccion => `(() => { const p = document.querySelector('.pagina'); p.scrollTo({ top: ${fraccion} * (p.scrollHeight - p.clientHeight), behavior: 'instant' }); })()`;
+const solapes = `(${controlesBajoLaFirma})()`;
+
+async function recorrer(ancho, alto) {
+  await navegador.vista(ancho, alto);
+  await navegador.ir(servidor.url);
+  await navegador.evaluar("document.querySelector('.group-btn.select-all').click()");
+  const pasos = await navegador.evaluar("Math.ceil((document.querySelector('.pagina').scrollHeight - innerHeight) / 30)");
+  const encontrados = new Set();
+  for (let paso = 0; paso <= pasos; paso++) {
+    await navegador.evaluar(desplazar(Math.min(1, paso / pasos)));
+    for (const control of await navegador.evaluar(solapes)) encontrados.add(control);
+  }
+  return [...encontrados];
+}
+
+test("ningún botón queda bajo la firma en ninguna posición del desplazamiento", async () => {
+  for (const [ancho, alto] of [[320, 640], [375, 700], [800, 480], [959, 700], [960, 600], [1024, 600], [1440, 900]]) {
+    assert.deepEqual(await recorrer(ancho, alto), [], `${ancho}x${alto}`);
+  }
+});
+
+test("la comprobación detecta los botones bajo la firma si se quita la franja reservada", async () => {
+  await navegador.vista(375, 700);
+  await navegador.ir(servidor.url);
+  await navegador.evaluar(conEstilo("body { padding-bottom: 0 }"));
+  const encontrados = new Set();
+  for (let paso = 0; paso <= 60; paso++) {
+    await navegador.evaluar(desplazar(paso / 60));
+    for (const control of await navegador.evaluar(solapes)) encontrados.add(control);
+  }
+  assert.ok(encontrados.size > 0);
+});
+
+test("la página de redirección muestra la firma con la versión real", async () => {
+  const redireccion = await servir(path.join(__dirname, ".."), { cabeceras: false, retener: "/web/" });
+  try {
+    for (const [ancho, alto] of [[375, 700], [1440, 900]]) {
+      await navegador.vista(ancho, alto);
+      await navegador.ir(redireccion.url);
+      await new Promise(resolver => setTimeout(resolver, 300));
+      assert.deepEqual(await navegador.evaluar(inspeccion), [], `${ancho}x${alto}`);
+    }
+  } finally {
+    redireccion.cerrar();
+  }
+});
