@@ -12,6 +12,7 @@ Funciona en el navegador y como **APK para Android** (pensado también para radi
 - Modo bucle
 - Silenciar grupos completos o verbos sueltos, y reactivar verbos dentro de un grupo silenciado
 - Notas de uso en verbos con dos formas (*was/were*, *got/gotten*)
+- Pie de contacto con copia del correo y enlace al portafolio
 
 ## Tecnologías
 
