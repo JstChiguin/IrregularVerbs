@@ -33,7 +33,6 @@ android {
         jvmTarget = "17"
     }
 
-    // La app web vive en /web y se empaqueta tal cual, sin copias duplicadas.
     sourceSets {
         getByName("main") {
             assets.srcDirs("../../web")

@@ -1,7 +1,5 @@
 function crearReproductor({ estado, voz, pantalla, vista, obtenerPausaMs, bucleActivo }) {
   const FORMAS = ["base", "pasado", "participio"];
-  // Cada reproducción recibe un número; si cambia, la vuelta anterior sabe que debe cortar.
-  // Así "Detener" seguido de "Comenzar" rápido nunca deja dos voces en paralelo.
   let idReproduccionActual = 0;
   let estaReproduciendo = false;
 
@@ -40,7 +38,6 @@ function crearReproductor({ estado, voz, pantalla, vista, obtenerPausaMs, bucleA
     pantalla.solicitar();
 
     let terminoCompleta;
-    // La lista se recalcula en cada vuelta para respetar cambios hechos mientras suena.
     do {
       const verbos = estado.obtenerVerbosAReproducir();
       if (verbos.length === 0) {

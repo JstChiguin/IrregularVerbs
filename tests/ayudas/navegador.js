@@ -26,10 +26,14 @@ function leerCabeceras(carpeta) {
     .map(linea => linea.trim().match(/^([^:]+):\s*(.*)$/).slice(1)));
 }
 
-async function servir(carpeta) {
-  const cabeceras = leerCabeceras(carpeta);
+async function servir(carpeta, { cabeceras: conCabeceras = true, retener } = {}) {
+  const cabeceras = conCabeceras ? leerCabeceras(carpeta) : {};
   const servidor = http.createServer((peticion, respuesta) => {
     let ruta = new URL(peticion.url, "http://localhost").pathname;
+    if (ruta === retener) {
+      respuesta.writeHead(204).end();
+      return;
+    }
     if (ruta.endsWith("/")) ruta += "index.html";
     fs.readFile(path.join(carpeta, ruta), (error, datos) => {
       respuesta.writeHead(error ? 404 : 200, { ...cabeceras, "Content-Type": TIPOS[path.extname(ruta)] ?? "text/plain" });

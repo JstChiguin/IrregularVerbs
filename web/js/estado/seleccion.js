@@ -1,8 +1,6 @@
 function crearEstadoSeleccion(grupos) {
   let gruposVisibles = new Set([grupos[0].id]);
   const gruposSilenciados = new Set();
-  // Un verbo se recuerda en uno de dos Sets según el estado de su grupo,
-  // así cambiar el grupo completo no borra los ajustes puntuales.
   const verbosSilenciados = new Set();
   const verbosReactivados = new Set();
 
@@ -63,7 +61,6 @@ function crearEstadoSeleccion(grupos) {
         .filter(verbo => verboIncluido(verbo.idGrupo, verbo.indiceVerbo)));
   }
 
-  // Posición del verbo en la lista visible completa; sirve para ubicar su tarjeta.
   function obtenerPosicionVisible(idGrupo, indiceVerbo) {
     let acumulado = 0;
     for (const grupo of grupos) {
