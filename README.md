@@ -2,6 +2,8 @@
 
 App para practicar los verbos irregulares del inglés **escuchándolos**: lee en voz alta la forma base, el pasado y el participio de cada verbo, con una pausa configurable para repetir en voz alta.
 
+**Demostración:** https://irregularverbs.chiguin.com
+
 Funciona en el navegador y como **APK para Android** (pensado también para radios de auto Android).
 
 ## Funcionalidades
@@ -12,7 +14,6 @@ Funciona en el navegador y como **APK para Android** (pensado también para radi
 - Modo bucle
 - Silenciar grupos completos o verbos sueltos, y reactivar verbos dentro de un grupo silenciado
 - Notas de uso en verbos con dos formas (*was/were*, *got/gotten*)
-- Pie de contacto con copia del correo y enlace al portafolio
 
 ## Tecnologías
 
@@ -21,15 +22,18 @@ Funciona en el navegador y como **APK para Android** (pensado también para radi
 | App | HTML, CSS y JavaScript sin frameworks ni dependencias |
 | Voz en navegador | Web Speech API |
 | APK | Kotlin + WebView + `TextToSpeech` nativo de Android |
-| Pruebas | `node:test` (incluido en Node.js) |
-| Compilación del APK | GitHub Actions (gratis) |
+| Pruebas | `node:test` y Chrome sin interfaz, sin paquetes externos |
+| Alojamiento | Cloudflare Pages (plan gratuito) |
+| Integración continua | GitHub Actions |
 
-## Estructura
+## Arquitectura
+
+La app se separa en datos, estado, servicios e interfaz. El mismo contenido de `web/` se publica en el navegador y se empaqueta dentro del APK.
 
 ```
-web/                    App (se usa tal cual en el navegador y dentro del APK)
+web/                    App completa
 ├── index.html
-├── css/estilos.css
+├── css/                Estilos y fuentes locales
 └── js/
     ├── datos/verbos.js           Lista de grupos y verbos
     ├── estado/seleccion.js       Qué grupos y verbos se ven y cuáles suenan
@@ -37,37 +41,63 @@ web/                    App (se usa tal cual en el navegador y dentro del APK)
     ├── servicios/pantallaActiva.js
     ├── servicios/registroErrores.js
     ├── interfaz/vista.js         Dibujo de la interfaz
+    ├── interfaz/pie.js           Pie de identidad profesional
     ├── reproductor.js            Recorrido y bucle de reproducción
     └── app.js                    Conecta todo y registra eventos
 android/                Proyecto Android que empaqueta /web como assets
-tests/                  Pruebas de la lógica
-.github/workflows/      Compilación automática del APK
+herramientas/           Construcción de dist/ para Cloudflare Pages
+tests/                  Pruebas de lógica, navegador, firma y publicación
+_headers                Cabeceras de seguridad de Cloudflare Pages
 ```
-
-## Uso en el navegador
-
-Abre `web/index.html`. No necesita servidor ni instalación.
-
-## Obtener el APK
-
-1. Sube el repositorio a GitHub.
-2. En la pestaña **Actions**, el flujo **Compilar APK** se ejecuta solo con cada push a `main` (o a mano con *Run workflow*).
-3. Al terminar, descarga el artefacto **verbos-irregulares-apk** (viene en un `.zip` con `app-debug.apk` adentro).
-4. Copia el APK a la radio o al celular (pendrive o descarga) e instálalo permitiendo *orígenes desconocidos*.
-
-> El APK es de tipo *debug*. Cada compilación en GitHub usa una firma distinta, así que para actualizar hay que desinstalar la versión anterior.
-
-### Voz en Android
-
-La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
 
 ## Desarrollo
 
+Requiere Node.js 22 o posterior y Chrome o Edge para las pruebas de navegador (si están en otra ruta, define `CHROME_BIN`).
+
 ```bash
-npm test                          # pruebas de la lógica
-cd android && gradle assembleDebug  # compilar localmente (requiere Android SDK)
+npm test                             # todas las pruebas
+npm run construir                    # genera dist/
+cd android && gradle assembleDebug   # compila el APK (requiere Android SDK)
 ```
 
-## Autoría
+Para usar la app sin servidor, abre `web/index.html`.
+
+## Metodología de trabajo
+
+- Ramas `feature/*` → `develop` → `main`, integradas mediante pull request.
+- Cada cambio a `main` o pull request ejecuta las pruebas y compila el APK.
+- Versionado semántico, con la misma versión en web y Android comprobada por las pruebas.
+- La firma de autoría tiene pruebas de integridad, incluidas pruebas que la sabotean para demostrar que se detecta.
+
+## Publicación
+
+Cloudflare Pages, conectado a este repositorio:
+
+| Ajuste | Valor |
+|---|---|
+| Rama de producción | `main` |
+| Comando de compilación | `npm run construir` |
+| Directorio de salida | `dist` |
+| Variable de entorno | `NODE_VERSION` = `22` |
+
+## Seguridad y privacidad
+
+Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
+
+La voz la genera el navegador o el sistema Android. Según la voz elegida por el navegador, el texto de los verbos puede procesarse en un servicio de su proveedor.
+
+## Obtener el APK
+
+1. Entra en [Actions → Compilar APK](https://github.com/JstChiguin/IrregularVerbs/actions/workflows/compilar-apk.yml) con una cuenta de GitHub.
+2. Abre la ejecución más reciente de `main` y descarga el artefacto **verbos-irregulares-apk** (un `.zip` con `app-debug.apk`). GitHub los conserva por tiempo limitado.
+3. Copia el APK a la radio o al celular e instálalo permitiendo *orígenes desconocidos*.
+
+> El APK es de tipo *debug*. Cada compilación en GitHub usa una firma distinta, así que para actualizar hay que desinstalar la versión anterior.
+
+La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
+
+## Licencia y autoría
+
+Código bajo [licencia MIT](LICENSE). Las fuentes Inter y Syne se distribuyen bajo SIL Open Font License 1.1 ([procedencia](web/css/fuentes/PROCEDENCIA.md)).
 
 Proyecto personal de **Chiguin** · by Chiguin
