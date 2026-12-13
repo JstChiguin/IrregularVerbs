@@ -1,6 +1,8 @@
 /* Funciones de aprendizaje, pie, seguridad y privacidad en un navegador real con las cabeceras de producción. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
 const { construir } = require("../herramientas/construir.js");
 
@@ -130,4 +132,21 @@ test("carga las fuentes locales, sin peticiones externas, errores, cookies ni vi
     || (e.method === "Log.entryAdded" && e.params.entry.level === "error"));
   assert.deepEqual(errores.map(e => e.params.entry?.text ?? e.params.exceptionDetails.text), []);
   assert.deepEqual((await navegador.pagina("Network.getCookies")).cookies, []);
+});
+
+test("en el APK, el aviso de fin que envía Android hace avanzar la reproducción", async () => {
+  // Se ejecuta la misma expresión que PuenteVoz.kt evalúa en la WebView.
+  const kotlin = fs.readFileSync(path.join(__dirname, "../android/app/src/main/java/cl/chiguin/verbosirregulares/PuenteVoz.kt"), "utf8");
+  const aviso = kotlin.match(/evaluateJavascript\("(.+?)", null\)/)[1];
+  await navegador.evaluar("window.pendientes = []; window.AndroidVoz = { estaDisponible: () => true, detener() {}, hablar(texto, velocidad, id) { dicho.push(texto); pendientes.push(id); } };");
+  await navegador.evaluar(sinPausa);
+  const esperadas = await contar(".verb-card") * 3;
+  await pulsar("#botonComenzar");
+  for (let locucion = 0; locucion < esperadas; locucion++) {
+    await navegador.esperarCondicion("pendientes.length > 0", 2000);
+    const id = await navegador.evaluar("pendientes.shift()");
+    await navegador.evaluar(aviso.replace("$idSeguro", JSON.stringify(id)));
+  }
+  await navegador.esperarCondicion(terminado, 5000);
+  assert.equal(await navegador.evaluar("dicho.length"), esperadas);
 });
