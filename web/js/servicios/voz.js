@@ -79,4 +79,5 @@ const ServicioVoz = (() => {
   return { hablar, detener, notificarFin, textoParaVoz };
 })();
 
+if (typeof window !== "undefined") window.ServicioVoz = ServicioVoz;
 if (typeof module !== "undefined") module.exports = { ServicioVoz };

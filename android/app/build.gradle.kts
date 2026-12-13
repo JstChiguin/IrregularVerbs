@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
+val versionApp = Regex("VERSION_APP = \"(.+?)\"")
+    .find(file("../../web/js/configuracion.js").readText())!!.groupValues[1]
+
 android {
     namespace = "cl.chiguin.verbosirregulares"
     compileSdk = 35
@@ -11,8 +14,8 @@ android {
         applicationId = "cl.chiguin.verbosirregulares"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = versionApp
     }
 
     buildTypes {

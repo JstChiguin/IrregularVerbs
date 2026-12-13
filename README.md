@@ -2,6 +2,14 @@
 
 App para practicar los verbos irregulares del inglés **escuchándolos**: lee en voz alta la forma base, el pasado y el participio de cada verbo, con una pausa configurable para repetir en voz alta.
 
+**[Demostración](https://jstchiguin.github.io/IrregularVerbs/)** · **[Descargar APK](https://github.com/JstChiguin/IrregularVerbs/releases/latest)** · **[Portafolio](https://chiguin.com)**
+
+| Escritorio | Móvil | Android |
+|---|---|---|
+| ![Vista de escritorio](docs/capturas/escritorio.png) | ![Vista móvil](docs/capturas/movil.png) | ![App en Android](docs/capturas/android.png) |
+
+![Pie de página y firma](docs/capturas/pie.png)
+
 Funciona en el navegador y como **APK para Android** (pensado también para radios de auto Android).
 
 ## Funcionalidades
@@ -20,53 +28,103 @@ Funciona en el navegador y como **APK para Android** (pensado también para radi
 | App | HTML, CSS y JavaScript sin frameworks ni dependencias |
 | Voz en navegador | Web Speech API |
 | APK | Kotlin + WebView + `TextToSpeech` nativo de Android |
-| Pruebas | `node:test` (incluido en Node.js) |
-| Compilación del APK | GitHub Actions (gratis) |
+| Pruebas | `node:test` y Chrome sin interfaz, sin paquetes externos |
+| Alojamiento | Cloudflare Pages (plan gratuito) |
+| Integración continua | GitHub Actions |
 
-## Estructura
+## Arquitectura
+
+La app se separa en datos, estado, servicios e interfaz. El mismo contenido de `web/` se publica en el navegador y se empaqueta dentro del APK.
 
 ```
-web/                    App (se usa tal cual en el navegador y dentro del APK)
+web/                    App completa
 ├── index.html
-├── css/estilos.css
+├── css/                Estilos y fuentes locales
 └── js/
+    ├── configuracion.js          Versión de la app, única fuente para web y Android
     ├── datos/verbos.js           Lista de grupos y verbos
     ├── estado/seleccion.js       Qué grupos y verbos se ven y cuáles suenan
     ├── servicios/voz.js          Voz: Web Speech API o puente nativo de Android
     ├── servicios/pantallaActiva.js
     ├── servicios/registroErrores.js
     ├── interfaz/vista.js         Dibujo de la interfaz
+    ├── interfaz/pie.js           Pie de identidad profesional
+    ├── interfaz/firma.js         Firma de autoría con la versión
     ├── reproductor.js            Recorrido y bucle de reproducción
     └── app.js                    Conecta todo y registra eventos
 android/                Proyecto Android que empaqueta /web como assets
-tests/                  Pruebas de la lógica
-.github/workflows/      Compilación automática del APK
+herramientas/           Construcción de dist/ para Cloudflare Pages
+tests/                  Pruebas de lógica, navegador, firma y publicación
+_headers                Cabeceras de seguridad de Cloudflare Pages
 ```
-
-## Uso en el navegador
-
-Abre `web/index.html`. No necesita servidor ni instalación.
-
-## Obtener el APK
-
-1. Sube el repositorio a GitHub.
-2. En la pestaña **Actions**, el flujo **Compilar APK** se ejecuta solo con cada push a `main` (o a mano con *Run workflow*).
-3. Al terminar, descarga el artefacto **verbos-irregulares-apk** (viene en un `.zip` con `app-debug.apk` adentro).
-4. Copia el APK a la radio o al celular (pendrive o descarga) e instálalo permitiendo *orígenes desconocidos*.
-
-> El APK es de tipo *debug*. Cada compilación en GitHub usa una firma distinta, así que para actualizar hay que desinstalar la versión anterior.
-
-### Voz en Android
-
-La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
 
 ## Desarrollo
 
+Requiere Node.js 22 o posterior y Chrome o Edge para las pruebas de navegador (si están en otra ruta, define `CHROME_BIN`).
+
 ```bash
-npm test                          # pruebas de la lógica
-cd android && gradle assembleDebug  # compilar localmente (requiere Android SDK)
+npm test                             # todas las pruebas
+npm run construir                    # genera dist/
+cd android && gradle assembleDebug   # compila el APK (requiere Android SDK)
 ```
 
-## Autoría
+Para usar la app sin servidor, abre `web/index.html`.
+
+## Pruebas
+
+| Archivo | Qué comprueba |
+|---|---|
+| `tests/seleccion.test.js`, `tests/voz.test.js` | Selección de grupos y verbos, datos y texto para la voz |
+| `tests/pie.test.js` | Año, enlaces y copia del correo, con sus casos de fallo |
+| `tests/app-navegador.test.js` | Reproducción, bucle, silenciado, puente de voz de Android, diseño adaptable, privacidad y política de contenido |
+| `tests/firma.test.js`, `tests/firma-navegador.test.js` | Integridad de la firma, incluidos sabotajes que deben detectarse |
+| `tests/publicacion.test.js` | Cabeceras, contenido de `dist/` y huellas de las fuentes |
+
+## Metodología de trabajo
+
+- Ramas `feature/*` → `develop` → `main`, integradas mediante pull request.
+- Cada cambio a `main` o pull request ejecuta las pruebas y compila el APK.
+- Versionado semántico, con la misma versión en web y Android comprobada por las pruebas.
+- La firma de autoría tiene pruebas de integridad, incluidas pruebas que la sabotean para demostrar que se detecta.
+
+## Publicación
+
+Cloudflare Pages, conectado a este repositorio:
+
+| Ajuste | Valor |
+|---|---|
+| Rama de producción | `main` |
+| Comando de compilación | `npm run construir` |
+| Directorio de salida | `dist` |
+| Variable de entorno | `NODE_VERSION` = `22` |
+
+## Seguridad y privacidad
+
+Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
+
+La voz la genera el navegador o el sistema Android. Según la voz elegida por el navegador, el texto de los verbos puede procesarse en un servicio de su proveedor.
+
+## Instalar en Android
+
+1. Descarga el APK desde la [última versión publicada](https://github.com/JstChiguin/IrregularVerbs/releases/latest). No requiere cuenta de GitHub.
+2. Cópialo a la radio o al celular (Android 8.0 o posterior) e instálalo permitiendo *orígenes desconocidos*.
+
+> Si tenías un APK anterior a la versión 1.2.0, desinstálalo primero: se firmaron con claves temporales y Android no permite actualizarlos.
+
+La app usa el motor de voz del sistema. Si no habla, revisa en **Ajustes → Idiomas → Salida de texto a voz** que haya un motor instalado (por ejemplo *Speech Services by Google*) con el inglés descargado.
+
+### Firma de las versiones publicadas
+
+GitHub Actions compila el APK de *release* sin firmar. Se firma fuera del repositorio con una clave permanente que no se versiona:
+
+```powershell
+.\herramientas\firmar-apk.ps1 -Apk app-release-unsigned.apk -Clave C:\ruta\fuera\del\repositorio.jks
+```
+
+La contraseña se escribe cuando `apksigner` la pide; no se guarda ni se pasa como argumento.
+
+## Licencia y autoría
+
+Código bajo [licencia MIT](LICENSE). Las fuentes Inter y Syne se distribuyen bajo SIL Open Font License 1.1 ([procedencia](web/css/fuentes/PROCEDENCIA.md)).
 
 Proyecto personal de **Chiguin** · by Chiguin
