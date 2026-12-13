@@ -10,9 +10,7 @@
 - La firma flotante ya no queda sobre los botones al desplazarse.
 - Android: la reproducción se detenía en la primera palabra. Ahora recorre todos los verbos.
 
-## Instalación en Android (8.0 o posterior)
-Descarga `verbos-irregulares-1.2.0.apk` e instálalo permitiendo orígenes desconocidos.
+## Disponibilidad
+App web: https://irregularverbs.chiguin.com
 
-**Si tenías una versión anterior, desinstálala primero.** Los APK anteriores se firmaron con
-claves temporales distintas, por lo que Android no permite actualizarlos. No se pierde
-información: la app no guarda datos.
+El APK de Android es de uso personal y no se distribuye.
