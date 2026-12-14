@@ -59,6 +59,13 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Requerido por Activity en versiones anteriores a Android 13")
+    override fun onBackPressed() {
+        vistaWeb.evaluateJavascript("Boolean(window.retrocederGuia && retrocederGuia())") { guiaRetrocedida ->
+            if (guiaRetrocedida != "true") super@MainActivity.onBackPressed()
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         vistaWeb.saveState(outState)

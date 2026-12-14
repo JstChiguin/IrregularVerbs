@@ -13,6 +13,17 @@
     bucleActivo: () => interruptorBucle.checked,
   });
 
+  const pagina = document.querySelector(".pagina");
+  const flechas = crearFlechasLista({ pagina, lista: document.getElementById("listaVerbos") });
+  const progresoGuia = crearProgresoGuia(() => window.localStorage, RegistroErrores);
+  const guia = crearGuia({
+    pasos: PASOS_GUIA,
+    pagina,
+    capasInertes: [pagina, flechas.elemento],
+    alAbrir: () => reproductor.detener(),
+    alCompletar: progresoGuia.marcarCompletada,
+  });
+
   function redibujar() {
     Vista.dibujarSelectorGrupos(estado);
     Vista.dibujarListaVerbos(estado);
@@ -42,7 +53,12 @@
   document.getElementById("botonComenzar").addEventListener("click", () => reproductor.comenzar());
   document.getElementById("botonDetener").addEventListener("click", () => reproductor.detener());
 
+  document.getElementById("botonGuia").addEventListener("click", guia.abrir);
+
   window.detenerReproduccion = () => reproductor.detener();
+  window.retrocederGuia = guia.retroceder;
 
   redibujar();
+  flechas.actualizar();
+  if (!progresoGuia.completada()) guia.abrir();
 })();

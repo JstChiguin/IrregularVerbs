@@ -45,7 +45,9 @@ async function servir(carpeta, { cabeceras: conCabeceras = true, retener } = {})
   return { url: `http://localhost:${servidor.address().port}/`, cerrar };
 }
 
-async function abrirNavegador() {
+const GUIA_YA_VISTA = 'try { localStorage.setItem("irregularverbs.guiaCompletada", "1") } catch {}';
+
+async function abrirNavegador({ guiaVista = true } = {}) {
   const ejecutable = EJECUTABLES.find(ruta => ruta && fs.existsSync(ruta));
   if (!ejecutable) throw new Error("No se encontró Chrome ni Edge; define CHROME_BIN.");
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), "verbos-"));
@@ -78,6 +80,8 @@ async function abrirNavegador() {
   const { sessionId } = await enviar("Target.attachToTarget", { targetId, flatten: true });
   const pagina = (metodo, parametros) => enviar(metodo, parametros, sessionId);
   for (const dominio of ["Page", "Runtime", "Network", "Log"]) await pagina(`${dominio}.enable`);
+
+  if (guiaVista) await pagina("Page.addScriptToEvaluateOnNewDocument", { source: GUIA_YA_VISTA });
 
   async function evaluar(expresion) {
     const { result, exceptionDetails } = await pagina("Runtime.evaluate",
