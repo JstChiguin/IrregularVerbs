@@ -106,6 +106,7 @@ La versión web no funciona sin conexión para abrirse; para usarla sin Internet
 | `tests/seleccion.test.js`, `tests/voz.test.js` | Selección de grupos y verbos, datos y texto para la voz |
 | `tests/guia.test.js`, `tests/guia-navegador.test.js` | Primera apertura, persistencia, reapertura, Atrás, teclado y disposición de cada paso |
 | `tests/flechas-navegador.test.js` | Cuándo aparecen las flechas, desplazamiento y que no tapen la firma ni los controles |
+| `tests/limpieza-navegador.test.js` | Cierre de Chrome y del servidor local, reintentos al borrar perfiles temporales y registro de residuos |
 | `tests/pie.test.js` | Año, enlaces y copia del correo, con sus casos de fallo |
 | `tests/app-navegador.test.js` | Reproducción, bucle, silenciado, puente de voz de Android, diseño adaptable, privacidad y política de contenido |
 | `tests/firma.test.js`, `tests/firma-navegador.test.js` | Integridad de la firma, incluidos sabotajes que deben detectarse |
