@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
+const { abrirNavegador, servir, carpetaTemporal, cerrarEntorno } = require("./ayudas/navegador.js");
 const { construir } = require("../herramientas/construir.js");
 
 const VOZ_SIMULADA = `
@@ -28,8 +28,7 @@ test.before(async () => {
   await navegador.pagina("Page.addScriptToEvaluateOnNewDocument", { source: VOZ_SIMULADA });
 });
 test.after(async () => {
-  await navegador?.cerrar();
-  servidor?.cerrar();
+  await cerrarEntorno(navegador, servidor);
 });
 test.beforeEach(async () => {
   await navegador.vista(1024, 700);

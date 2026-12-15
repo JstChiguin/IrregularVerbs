@@ -14,7 +14,7 @@ android {
         applicationId = "cl.chiguin.verbosirregulares"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
+        versionCode = 3
         versionName = versionApp
     }
 

@@ -20,6 +20,17 @@ Funciona en el navegador y también puede compilarse como **app para Android** (
 - Modo bucle
 - Silenciar grupos completos o verbos sueltos, y reactivar verbos dentro de un grupo silenciado
 - Notas de uso en verbos con dos formas (*was/were*, *got/gotten*)
+- Guía interactiva de 9 pasos, que se puede omitir y repetir con el botón **Guía**
+- Flechas para recorrer la lista, visibles solo cuando queda contenido en esa dirección
+
+## Guía y navegación
+
+| Escritorio | Móvil | Android horizontal |
+|---|---|---|
+| ![Guía en escritorio](docs/capturas/v1.3.0/escritorio-guia.png) | ![Guía en móvil](docs/capturas/v1.3.0/movil-guia.png) | ![Guía en Android horizontal](docs/capturas/v1.3.0/android-horizontal-guia.png) |
+| ![Flechas en escritorio](docs/capturas/v1.3.0/escritorio-flechas.png) | ![Flechas en móvil](docs/capturas/v1.3.0/movil-flechas.png) | ![Flechas en Android horizontal](docs/capturas/v1.3.0/android-horizontal-flechas.png) |
+
+La guía aparece hasta que se finaliza u omite (`Esc` equivale a omitir). Si se interrumpe, vuelve a aparecer en la siguiente apertura. En Android, Atrás retrocede un paso y en el primero la cierra.
 
 ## Tecnologías
 
@@ -43,12 +54,16 @@ web/                    App completa
 └── js/
     ├── configuracion.js          Versión de la app, única fuente para web y Android
     ├── datos/verbos.js           Lista de grupos y verbos
+    ├── datos/pasosGuia.js        Textos y elementos destacados de la guía
+    ├── estado/progresoGuia.js    Recuerdo local de la guía completada
     ├── estado/seleccion.js       Qué grupos y verbos se ven y cuáles suenan
     ├── servicios/voz.js          Voz: Web Speech API o puente nativo de Android
     ├── servicios/pantallaActiva.js
     ├── servicios/registroErrores.js
     ├── interfaz/vista.js         Dibujo de la interfaz
     ├── interfaz/pie.js           Pie de identidad profesional
+    ├── interfaz/guia.js          Guía interactiva
+    ├── interfaz/flechas.js       Flechas de la lista
     ├── interfaz/firma.js         Firma de autoría con la versión
     ├── reproductor.js            Recorrido y bucle de reproducción
     └── app.js                    Conecta todo y registra eventos
@@ -89,6 +104,9 @@ La versión web no funciona sin conexión para abrirse; para usarla sin Internet
 | Archivo | Qué comprueba |
 |---|---|
 | `tests/seleccion.test.js`, `tests/voz.test.js` | Selección de grupos y verbos, datos y texto para la voz |
+| `tests/guia.test.js`, `tests/guia-navegador.test.js` | Primera apertura, persistencia, reapertura, Atrás, teclado y disposición de cada paso |
+| `tests/flechas-navegador.test.js` | Cuándo aparecen las flechas, desplazamiento y que no tapen la firma ni los controles |
+| `tests/limpieza-navegador.test.js` | Cierre de Chrome y del servidor local, reintentos al borrar perfiles temporales y registro de residuos |
 | `tests/pie.test.js` | Año, enlaces y copia del correo, con sus casos de fallo |
 | `tests/app-navegador.test.js` | Reproducción, bucle, silenciado, puente de voz de Android, diseño adaptable, privacidad y política de contenido |
 | `tests/firma.test.js`, `tests/firma-navegador.test.js` | Integridad de la firma, incluidos sabotajes que deben detectarse |
@@ -116,7 +134,7 @@ Cloudflare Pages, conectado a este repositorio, publica cada cambio de `main`:
 
 ## Seguridad y privacidad
 
-Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
+Sitio estático, sin cuentas, cookies, analítica ni peticiones a servidores externos; las fuentes se sirven desde el propio sitio. Lo único que se guarda, en el propio equipo, es una marca de que la guía ya se completó u omitió. `_headers` aplica una política de seguridad de contenido estricta y el resto de cabeceras.
 
 Cloudflare añade las cabeceras `NEL` y `Report-To`, con las que el navegador puede enviarle informes de errores de red.
 

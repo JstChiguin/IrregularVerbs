@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
+const { abrirNavegador, servir, carpetaTemporal, cerrarEntorno } = require("./ayudas/navegador.js");
 const path = require("node:path");
 const { inspeccionarFirma, controlesBajoLaFirma } = require("./ayudas/inspeccionar-firma.js");
 const { construir } = require("../herramientas/construir.js");
@@ -50,8 +50,7 @@ test.before(async () => {
   navegador = await abrirNavegador();
 });
 test.after(async () => {
-  await navegador?.cerrar();
-  servidor?.cerrar();
+  await cerrarEntorno(navegador, servidor);
 });
 
 test("la firma está intacta en todos los anchos, al inicio y al final de la página", async () => {
