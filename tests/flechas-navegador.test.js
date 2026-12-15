@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { abrirNavegador, servir, carpetaTemporal } = require("./ayudas/navegador.js");
+const { abrirNavegador, servir, carpetaTemporal, cerrarEntorno } = require("./ayudas/navegador.js");
 const { inspeccionarFirma } = require("./ayudas/inspeccionar-firma.js");
 const { construir } = require("../herramientas/construir.js");
 const { version } = require("../package.json");
@@ -28,8 +28,7 @@ test.before(async () => {
   await navegador.pagina("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 });
 test.after(async () => {
-  await navegador?.cerrar();
-  servidor?.cerrar();
+  await cerrarEntorno(navegador, servidor);
 });
 
 test("no aparecen cuando toda la lista cabe en pantalla", async () => {
